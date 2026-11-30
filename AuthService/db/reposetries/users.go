@@ -14,6 +14,12 @@ type UserRepositoryImp struct {
 
 }
 
+func NewUserRepository(db *sql.DB) UserRepository{
+	return &UserRepositoryImp{
+		db: db,
+	}
+}
+
 func (u *UserRepositoryImp) Create() error {
 	fmt.Println("The User is being created in the DB   ")
 	return nil
