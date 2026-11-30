@@ -2,6 +2,7 @@ package controller
 
 import (
 	"AuthinGo/service"
+	"fmt"
 	"net/http"
 )
 
@@ -19,12 +20,9 @@ func NewUserContoller(_userService service.UserService) *UserController{
 
 }
 
-func (u *UserController) RegisterUser(w http.ResponseWriter, r *http.Request) {
-    if err := u.UsereService.CreateUser(); err != nil {
-        http.Error(w, err.Error(), http.StatusInternalServerError)
-        return
-    }
+func (uc *UserController) GetUserByID(w http.ResponseWriter , r *http.Request){
+	fmt.Println("Register User is called")
+	uc.UsereService.GetUserByID()
+	w.Write([]byte("User Fetching endpoint Done"))
 
-    w.WriteHeader(http.StatusCreated)
-    w.Write([]byte("User Registration Endpoint"))
 }

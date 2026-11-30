@@ -2,10 +2,12 @@ package app
 
 import (
 	"AuthinGo/config"
+	dbConfig "AuthinGo/config/db"
 	"AuthinGo/controller"
 	db "AuthinGo/db/reposetries"
 	"AuthinGo/router"
 	"AuthinGo/service"
+	"fmt"
 	"net/http"
 	"time"
 )
@@ -37,7 +39,13 @@ func NewApp() *Application {
 }
 
 func (app *Application) Run() error {
-	ur := app.Storage.UserRepository // this is the db layer
+	_db , err := dbConfig.SetupDB();
+	if err != nil {
+		fmt.Println("Error Connecting to the Database")
+	}
+
+
+	ur :=  db.NewUserRepository(_db)// this is the db layer
 	us := service.NewUSerService(ur)
 	uc := controller.NewUserContoller(us)
 	uRouter := router.NewUserRouter(uc)

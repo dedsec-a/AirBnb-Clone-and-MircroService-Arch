@@ -6,21 +6,21 @@ import (
 )
 
 type UserService interface {
-	CreateUser() error
+	GetUserByID() error
 }
 
 type UserServiceImp struct {
 	userRepo  db.UserRepository // this is depending on the interfacr rather than the concrete class 
 }
 
-func NewUSerService(_userReop db.UserRepository) UserService {
+func NewUSerService(_userRepo db.UserRepository) UserService {
 	return &UserServiceImp{
-		userRepo: _userReop,
+		userRepo: _userRepo,
 	}
 }
 
-func (u *UserServiceImp) CreateUser() error {
+func (u *UserServiceImp) GetUserByID() error {
 	fmt.Println("Creating the User in the User Service")
-	 u.userRepo.Create() // this is calling the Db layer now
+	 u.userRepo.GetUserByID() // this is calling the Db layer now
 	return nil
 }

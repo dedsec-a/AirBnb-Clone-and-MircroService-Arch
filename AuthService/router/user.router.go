@@ -19,6 +19,6 @@ func NewUserRouter(_userController *controller.UserController) *UserRouter {
 }
 
 func (ur *UserRouter) Register (r chi.Router){
-	r.Post("/signup" , ur.UserController.RegisterUser) // this is where the route is being registerd
+	r.Post("/profile" , ur.UserController.GetUserByID) // this is where the route is being registerd
 
 }
