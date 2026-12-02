@@ -6,7 +6,8 @@ import (
 )
 
 type UserService interface {
-	GetUserByID() error
+	GetUserByID() error 
+	CreateUser() error
 }
 
 type UserServiceImp struct {
@@ -23,4 +24,11 @@ func (u *UserServiceImp) GetUserByID() error {
 	fmt.Println("Creating the User in the User Service")
 	 u.userRepo.GetUserByID() // this is calling the Db layer now
 	return nil
+}
+
+func (u *UserServiceImp) CreateUser() error{
+	fmt.Println("Creating a New User")
+	u.userRepo.Create("testUser" , "user@example.com" , "hashedPassword")
+	return nil 
+
 }
