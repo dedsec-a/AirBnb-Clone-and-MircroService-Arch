@@ -5,7 +5,7 @@ import ("golang.org/x/crypto/bycrypt"
 
 func HashPassoword(password string) (string , error){
 	hash , err  := bycrypt.GenerateFromPassword([]byte(password), bycrypt.DefaultCost)
-
+	 
 	if err != nil {
 		fmt.Println("Error Hashing the password" , err)
 	}

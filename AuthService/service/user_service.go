@@ -14,7 +14,8 @@ type UserServiceImp struct {
 	userRepo  db.UserRepository // this is depending on the interfacr rather than the concrete class 
 }
 
-func NewUSerService(_userRepo db.UserRepository) UserService {
+func NewUSerService(_userRepo db.UserRepository) UserService {  // this function is a bit tricky to me
+	
 	return &UserServiceImp{
 		userRepo: _userRepo,
 	}

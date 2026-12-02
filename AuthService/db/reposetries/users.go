@@ -4,14 +4,12 @@ import (
 	"AuthinGo/models"
 	"database/sql"
 	"fmt"
-
-	"github.com/ydb-platform/ydb-go-sdk/v3/table/result"
 )
 
 type UserRepository interface { // this decouples the whole arch
 	GetUserByID() error
 	Create(username string , email string , hassedPassword string) (*models.User, error)
-	GetAll() ([] *models.User , error)
+	GetAll() (  error)
 	DeleteById(id int64) error
 
 
@@ -80,53 +78,36 @@ func (u *UserRepositoryImp) GetUserByID() error {
 
 }
 
-func (u *UserRepositoryImp) GetAll() ([] *models.User , error){
+func (u *UserRepositoryImp) GetAll() ( error){
 	// This function Fetches all the users from the DB
-	query := "Select id  , username from users"
-
-	rows , err := u.db.Query(query)
-
-	if err!= nil { // some error happend
-		fmt.Println("Error Fetching the User Details")
-		return nil , err
-
-	}
-	//  we got some resonse in the rows col
-	var users []* models.User
-
-	for rows.Next(){
-		user := &models.User{}
-
-		if err := row.Scan()
-	}
-
-	return nil , nil
+	return  nil
+	
 
 	
 
 
 }
 
-func (u *UserRepositoryImp) DeleteById(id int64) error{
-	// This function deletes a User by the given User Id
-	query := "Delete from users where id = ?"
-	results , err := u.db.query(query ,1 ) // the sql syntax and the no of args that it can take
-	if err != nil{
-		fmt.Println("Error deleting the Data" , err)
-		return err
+func (u *UserRepositoryImp) DeleteById(id int64) error {
+	query := "DELETE FROM users WHERE id = ?"
+
+	// 1. Use Exec() for DELETE statements and pass `id` instead of `1`
+	result, err := u.db.Exec(query, id)
+	if err != nil {
+		return fmt.Errorf("error deleting user: %w", err)
 	}
 
-	// we need to verfiry the rows affected
-	rowsAffected  , err := results.RowsAffected()
+	// 2. Use RowsAffected() on sql.Result to get an int64 count
+	rowsAffected, err := result.RowsAffected()
 	if err != nil {
-		return err
-	} 
+		return fmt.Errorf("error checking rows affected: %w", err)
+	}
 
-	if rowsAffected == 0{
-		return fmt.Errorf("No user Found with the given Id")
-	}	
+	// 3. Complete the comparison with 0
+	if rowsAffected == 0 {
+		return fmt.Errorf("no user found with id %d", id)
+	}
 
-	//  if not means that the user was found and was deleted succesfully
-	fmt.Println("The user is Deleted Successfully" , row)
-	return nil  
+	fmt.Println("User deleted successfully:", rowsAffected)
+	return nil
 }
