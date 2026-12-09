@@ -41,8 +41,9 @@ func NewApp() *Application {
 func (app *Application) Run() error {
 	_db , err := dbConfig.SetupDB();
 	if err != nil {
-		fmt.Println("Error Connecting to the Database")
+		return fmt.Errorf("setup database: %w", err)
 	}
+	defer _db.Close()
 
 
 	ur :=  db.NewUserRepository(_db)// this is the db layer

@@ -3,6 +3,7 @@ package db
 import (
 	"AuthinGo/models"
 	"database/sql"
+	"errors"
 	"fmt"
 )
 
@@ -27,31 +28,29 @@ func NewUserRepository(db *sql.DB) UserRepository{
 }
 
 func (u *UserRepositoryImp) Create(username string , email string , hassedPassword string) (*models.User , error){
-	query:= "INSERT INTO Users(id, username , email , password) VALUES (? ? ?)"
+	query := "INSERT INTO users (username, email, password) VALUES (?, ?, ?)"
 	res , err := u.db.Exec(query , username , email , hassedPassword)
 
 	if err != nil{
-		fmt.Println("Error Inserting the User" , err)
-		return nil , err
+		return nil, fmt.Errorf("insert user: %w", err)
 	}
 	//  else the value is instered
 	rowsAffected , rowErr := res.RowsAffected()
 
 	if rowErr != nil{
-		fmt.Println("Error Getting rows affected")
-		return nil , rowErr
+		return nil, fmt.Errorf("check inserted rows: %w", rowErr)
 	}
 	if rowsAffected == 0 {
-		fmt.Println("No Rows were Affected")
-		return nil , nil
+		return nil, fmt.Errorf("insert user affected no rows")
 	}
 
-		fmt.Println("User created Successfully , rows Affected", rowsAffected)
+	id, err := res.LastInsertId()
+	if err != nil {
+		return nil, fmt.Errorf("get inserted user ID: %w", err)
+	}
 
-		//  to return a user we will have to fetch the user
-	 
-
-	return  nil , nil
+	fmt.Println("User created Successfully, rows Affected", rowsAffected)
+	return &models.User{Id: id, Username: username, Email: email}, nil
 }
 
 func (u *UserRepositoryImp) GetUserByID() error {
@@ -78,13 +77,37 @@ func (u *UserRepositoryImp) GetUserByID() error {
 
 }
 
-func (u *UserRepositoryImp) GetAll() ( error){
-	// This function Fetches all the users from the DB
-	return  nil
-	
+func (u *UserRepositoryImp) GetAll() ([] *models.User , error){
+	query := "SELCET id , username , email , created_at , updated_at from users"
+	rows , err := u.db.Query(query)
+	if err != nil {
+		fmt.Println("Error Retreving the Data"  , err)
+		return  nil , err
+	}
 
-	
+	defer rows.Close()
 
+	var users []*models.User
+	for rows.Next(){
+		user := &models.User{}
+		if err := rows.Scan(&user.Id  , &user.Username  , &user.Email , &user.CreatedAt , &user.UpdatedAt){
+				fmt.Println("Error Scanning the Rows" , err)
+		    return nil , err
+
+		}
+
+
+		users = append(users, user)
+	
+	}
+
+	if err:= rows.Err(); err != nil {
+		fmt.Println("Error With Rows " , err)
+	}
+
+	return users , nil
+
+	//  conclusion of the fucntion for getting all the user data
 
 }
 

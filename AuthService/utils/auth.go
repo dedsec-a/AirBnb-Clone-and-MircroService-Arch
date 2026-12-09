@@ -1,13 +1,24 @@
 package utils
 
-import ("golang.org/x/crypto/bycrypt"
-"fmt" )
+import (
+	"fmt"
 
-func HashPassoword(password string) (string , error){
-	hash , err  := bycrypt.GenerateFromPassword([]byte(password), bycrypt.DefaultCost)
-	 
+	"golang.org/x/crypto/bcrypt"
+)
+
+func HashPassoword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
-		fmt.Println("Error Hashing the password" , err)
+		return "", fmt.Errorf("hash password: %w", err)
 	}
-	return string(hash) , nil // initally this thing is going to be a byte stream we need to convert it into string
+	return string(hash), nil
 }
+
+
+func CheckHashedPassword(plainPassword  string , hashed_password string) bool{
+	InvaildCostError := bcrypt.CompareHashAndPassword([]byte(plainPassword) , []byte(hashed_password))
+	return  InvaildCostError == nil // this password is matching
+
+}
+
+func Validator()
